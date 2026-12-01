@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync } from 'fs';
 
 const client = new Anthropic();
+const MODEL = 'claude-opus-5-5';
 const HTML = readFileSync(new URL('./index.html', import.meta.url), 'utf-8');
 
 const GITHUB_API = 'https://api.github.com';
@@ -230,19 +231,38 @@ export const handler = async (event, context) => {
       // otherwise invalid change, feed the problem back so it can self-correct or
       // explain to the user, bounded to a few attempts.
       for (let attempt = 0; attempt < 3; attempt++) {
-        const response = await client.messages.create({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 4096,
+        // Opus 5.5 always thinks (adaptive); effort is the only depth control, and
+        // its default is medium, so it is set explicitly. max_tokens has room for
+        // thinking plus a propose_update that rewrites the whole log.
+        // fallbacks: "default" lets the API retry a safety-classifier refusal on
+        // another model server-side.
+        const response = await client.beta.messages.create({
+          model: MODEL,
+          max_tokens: 16000,
+          output_config: { effort: 'medium' },
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
           system: systemPrompt,
           messages: msgs,
           tools,
         });
 
-        const text = response.content.find(b => b.type === 'text');
+        if (response.stop_reason === 'refusal') {
+          console.error('Refusal:', JSON.stringify(response.stop_details));
+          return json(200, { content: 'Claude declined to answer that one. Try rephrasing it.', pending: null });
+        }
+
+        // Read blocks by type: the response can start with thinking blocks, and
+        // the reply can be split across several text blocks.
+        const replyText = response.content
+          .filter(b => b.type === 'text')
+          .map(b => b.text)
+          .join('\n\n')
+          .trim();
         const toolUses = response.content.filter(b => b.type === 'tool_use');
 
         if (toolUses.length === 0) {
-          return json(200, { content: text?.text?.trim() || '', pending: null });
+          return json(200, { content: replyText, pending: null });
         }
 
         const results = [];
@@ -271,8 +291,8 @@ export const handler = async (event, context) => {
         }
 
         if (pending) {
-          const content = text?.text?.trim()
-            || 'I’ve prepared the change below — review the diff and hit Commit to save it.';
+          const content = replyText
+            ||'I’ve prepared the change below — review the diff and hit Commit to save it.';
           return json(200, { content, pending });
         }
 
