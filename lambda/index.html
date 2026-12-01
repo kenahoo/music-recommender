@@ -238,7 +238,7 @@ async function sendMessage() {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password, messages: payload })
+      body: JSON.stringify({ password, messages: payload, today: localDate() })
     });
     document.getElementById(thinkingId)?.remove();
     const data = await res.json().catch(() => ({}));
@@ -256,6 +256,13 @@ async function sendMessage() {
   }
   document.getElementById('send').disabled = false;
   document.getElementById('input').focus();
+}
+
+// Today's date in the browser's time zone, as YYYY-MM-DD.
+function localDate() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 function renderMessages() {

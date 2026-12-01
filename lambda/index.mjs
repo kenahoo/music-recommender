@@ -223,7 +223,13 @@ export const handler = async (event, context) => {
         getFile('listening-log.md'),
       ]);
 
-      const systemPrompt = `${claudeMd.content}\n\n${UPDATE_PROTOCOL}\n\n## Current Listening Log\n\n${recsMd.content}`;
+      // The browser sends its local date (the Lambda runs in UTC, which is a day
+      // ahead in the evening). Accept only a plain YYYY-MM-DD; else use UTC.
+      const today = /^\d{4}-\d{2}-\d{2}$/.test(body.today ?? '')
+        ? body.today
+        : new Date().toISOString().slice(0, 10);
+
+      const systemPrompt = `${claudeMd.content}\n\n${UPDATE_PROTOCOL}\n\nToday's date is ${today}. Use it when dating new log entries.\n\n## Current Listening Log\n\n${recsMd.content}`;
       const msgs = [...body.messages];
 
       // On a clean proposal we return immediately (no extra confirmation call —
