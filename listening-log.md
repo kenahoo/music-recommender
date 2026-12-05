@@ -30,6 +30,7 @@
 | 2026-06-27 | Moondog | *Moondog* (1969) | Eccentric New York street musician, percussion-driven, contrapuntal, genuinely unlike anything else; connects to Bach, Reich, and compositional rigor in unexpected places | Pending |
 | 2026-06-27 | Stereolab | *Emperor Tomato Ketchup* (1995) | Krautrock pulse meets French pop sensibility; connects to Can, Tortoise, Cibo Matto | Pending |
 | 2026-06-27 | Henry Cow | *Unrest* (1974) | British avant-prog, rigorous and strange; somewhere between Slint, Mingus, and Zappa | Pending |
+| 2026-12-04 | Nils Frahm | | German pianist/composer — felt-muffled and prepared piano plus electronics; connects to Kelly Moran (rich piano timbres over austere minimalism). Suggested starting point: *Spaces* (2013) | Want to listen |
 
 
 # Concert Log
