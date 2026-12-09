@@ -33,6 +33,9 @@
 | 2026-12-04 | Nils Frahm | | German pianist/composer — felt-muffled and prepared piano plus electronics; connects to Kelly Moran (rich piano timbres over austere minimalism). Suggested starting point: *Spaces* (2013) | Want to listen |
 | 2026-12-09 | New Grass Revival | *Live* (Toulouse) | One of Ken's favorite albums | Favorite |
 | 2026-12-09 | New Grass Revival | *Too Late to Turn Back Now* | One of Ken's favorite albums | Favorite |
+| 2026-12-09 | Ween | *The Pod* (1991) | One of Ken's favorite albums | Favorite |
+| 2026-12-09 | Ween | *Pure Guava* (1992) | One of Ken's favorite albums | Favorite |
+| 2026-12-09 | Ween | *The Mollusk* (1997) | One of Ken's favorite albums | Favorite |
 
 
 # Concert Log
