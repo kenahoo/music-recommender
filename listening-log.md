@@ -36,6 +36,7 @@
 | 2026-12-09 | Ween | *The Pod* (1991) | One of Ken's favorite albums | Favorite |
 | 2026-12-09 | Ween | *Pure Guava* (1992) | One of Ken's favorite albums | Favorite |
 | 2026-12-09 | Ween | *The Mollusk* (1997) | One of Ken's favorite albums | Favorite |
+| 2026-12-11 | New Riders of the Purple Sage | Best-of compilation | Spotify suggestion. Felt very derivative and not very interesting | Not for me — no need to revisit |
 
 
 # Concert Log
