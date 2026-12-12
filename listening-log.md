@@ -37,6 +37,7 @@
 | 2026-12-09 | Ween | *Pure Guava* (1992) | One of Ken's favorite albums | Favorite |
 | 2026-12-09 | Ween | *The Mollusk* (1997) | One of Ken's favorite albums | Favorite |
 | 2026-12-11 | New Riders of the Purple Sage | Best-of compilation | Spotify suggestion. Felt very derivative and not very interesting | Not for me — no need to revisit |
+| 2026-12-11 | Scriabin | *Piano Sonata No. 9 "Black Mass"* (1913) | Late-period, built on octatonic harmony — static, shimmering tension rather than harmonic motion | Not loving it — endless diminished chords |
 
 
 # Concert Log
