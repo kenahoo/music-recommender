@@ -59,7 +59,13 @@ header h1 { font-size: 1.1rem; }
 #pending-bar.committed #confirm-btn, #pending-bar.committed #cancel-pending-btn { display: none; }
 
 #log-tab { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 140; writing-mode: vertical-rl; background: #3a3a3a; color: #e0e0e0; border: 1px solid #555; border-left: none; border-radius: 0 6px 6px 0; padding: 0.9rem 0.35rem; cursor: pointer; font-size: 0.8rem; letter-spacing: 0.03em; user-select: none; }
-#log-tab:hover { background: #454545; }
+#log-tab:hover, #memory-tab:hover { background: #454545; }
+#memory-tab { position: fixed; left: 0; top: calc(50% + 5.5rem); z-index: 140; writing-mode: vertical-rl; background: #3a3a3a; color: #e0e0e0; border: 1px solid #555; border-left: none; border-radius: 0 6px 6px 0; padding: 0.9rem 0.35rem; cursor: pointer; font-size: 0.8rem; letter-spacing: 0.03em; user-select: none; }
+#log-tab { top: calc(50% - 3rem); }
+.memory-note { align-self: flex-start; max-width: 80%; margin-top: -0.6rem; font-size: 0.78rem; color: #8fbf9f; }
+.memory-note div { margin-top: 0.15rem; }
+.memory-note a { color: inherit; text-decoration: none; }
+.memory-note a:hover { text-decoration: underline; }
 #log-resize { position: absolute; top: 0; right: 0; bottom: 0; width: 6px; cursor: ew-resize; }
 #log-resize:hover { background: #4a90d9; }
 #log-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -107,10 +113,11 @@ header h1 { font-size: 1.1rem; }
   </header>
   <div id="token-warning"></div>
   <div id="log-tab" title="Open listening log">Listening Log</div>
+  <div id="memory-tab" title="Open the advisor's memory">Memory</div>
   <div id="log-backdrop"></div>
   <div id="log-panel">
     <div id="log-panel-header">
-      <span>listening-log.md</span>
+      <span id="log-panel-title">listening-log.md</span>
       <button id="log-close" title="Close">&times;</button>
     </div>
     <div id="log-content"></div>
@@ -243,7 +250,7 @@ async function sendMessage() {
     document.getElementById(thinkingId)?.remove();
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      messages.push({ role: 'assistant', content: data.content });
+      messages.push({ role: 'assistant', content: data.content, memoryUpdates: data.memoryUpdates || [] });
       setPending(data.pending || null);
     } else {
       messages.push({ role: 'assistant', content: errorText(data.error || `HTTP ${res.status}`, data.logUrl), local: true });
@@ -270,9 +277,19 @@ function renderMessages() {
   el.innerHTML = messages.map(m =>
     `<div class="message ${m.role}">${m.role === 'assistant'
       ? marked.parse(m.content).replace(/<a /g, '<a target="_blank" rel="noopener" ')
-      : escHtml(m.content)}</div>`
+      : escHtml(m.content)}</div>` + memoryNote(m.memoryUpdates)
   ).join('');
   el.scrollTop = el.scrollHeight;
+}
+
+// Small note under a reply listing what the advisor saved to memory.md, each
+// linked to its commit so it's easy to review or revert.
+function memoryNote(updates) {
+  if (!updates?.length) return '';
+  return '<div class="memory-note">' + updates.map(u => {
+    const text = '📝 ' + escHtml(u.summary);
+    return `<div>${u.url ? `<a href="${escHtml(u.url)}" target="_blank" rel="noopener">${text}</a>` : text}</div>`;
+  }).join('') + '</div>';
 }
 
 function setPending(p) {
@@ -334,7 +351,8 @@ const logPanel = document.getElementById('log-panel');
 const logBackdrop = document.getElementById('log-backdrop');
 const logContent = document.getElementById('log-content');
 
-document.getElementById('log-tab').addEventListener('click', openLog);
+document.getElementById('log-tab').addEventListener('click', () => openLog('/api/listening-log', 'listening-log.md'));
+document.getElementById('memory-tab').addEventListener('click', () => openLog('/api/memory', 'memory.md'));
 document.getElementById('log-close').addEventListener('click', closeLog);
 logBackdrop.addEventListener('click', closeLog);
 document.addEventListener('keydown', e => {
@@ -361,18 +379,19 @@ document.addEventListener('mouseup', () => {
   document.body.style.cursor = '';
 });
 
-async function openLog() {
+async function openLog(endpoint, title) {
+  document.getElementById('log-panel-title').textContent = title;
   logPanel.classList.add('open');
   logBackdrop.classList.add('open');
   logContent.innerHTML = '<p style="color:#888">Loading…</p>';
   try {
-    const res = await fetch('/api/listening-log', { headers: { 'X-App-Password': password } });
+    const res = await fetch(endpoint, { headers: { 'X-App-Password': password } });
     const data = await res.json().catch(() => ({}));
     logContent.innerHTML = res.ok
       ? marked.parse(data.content || '').replace(/<a /g, '<a target="_blank" rel="noopener" ')
-      : `<p style="color:#ff6b6b">Couldn’t load the log (${data.error || res.status}).</p>`;
+      : `<p style="color:#ff6b6b">Couldn’t load ${escHtml(title)} (${data.error || res.status}).</p>`;
   } catch {
-    logContent.innerHTML = '<p style="color:#ff6b6b">Network error loading the log.</p>';
+    logContent.innerHTML = `<p style="color:#ff6b6b">Network error loading ${escHtml(title)}.</p>`;
   }
 }
 function closeLog() {
@@ -384,7 +403,8 @@ function escHtml(s) {
   return s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 </script>
 </body>

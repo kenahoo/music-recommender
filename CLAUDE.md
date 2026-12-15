@@ -22,3 +22,6 @@
 
 ## Listening log
 See `listening-log.md`
+
+## Memory
+See `memory.md`: durable notes on taste, context, and recommendation feedback. The Music Advisor app adds to it on its own; Claude Code sessions should read it too, and may add to it.

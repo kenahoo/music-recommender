@@ -95,6 +95,25 @@ async function commitFile(path, content, message) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.message || `GitHub write failed: ${res.status}`);
   }
+  const data = await res.json().catch(() => ({}));
+  return data.commit?.html_url || null;
+}
+
+// Commits memory.md, creating it if it doesn't exist yet. Returns the commit URL.
+async function commitMemory(content, message) {
+  try {
+    return await commitFile(MEMORY_PATH, content, message);
+  } catch (err) {
+    if (!/GitHub read failed: 404/.test(err.message)) throw err;
+    const res = await fetch(`${GITHUB_API}/repos/${REPO}/contents/${MEMORY_PATH}`, {
+      method: 'PUT',
+      headers: { ...githubHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, content: Buffer.from(content, 'utf-8').toString('base64'), branch: BRANCH }),
+    });
+    if (!res.ok) throw new Error(`GitHub create failed: ${res.status}`);
+    const data = await res.json().catch(() => ({}));
+    return data.commit?.html_url || null;
+  }
 }
 
 // Proper LCS-based line diff so the shown +/- lines actually reflect the change
@@ -146,6 +165,90 @@ To log a listen, add an entry, change a verdict, or make ANY edit to the log, yo
 
 Before proposing an update, check whether the log below already reflects what the user is asking for. Note that many entries are keyed by artist, not album title. If the log already says what they want, just tell them that — do not propose content identical to the current file.`;
 
+const MEMORY_PROTOCOL = `## Memory
+
+"Your Memory" below is memory.md: your own durable notes about Ken, kept in the git repo. Unlike the listening log, you maintain it yourself with the update_memory tool. Changes save immediately without asking Ken (he can review or revert them in git), so don't ask permission and don't announce saves in your reply. The app shows him a small note when you save something.
+
+Be proactive. Whenever Ken reveals something durable that would help future recommendations, save it in the same reply. For example:
+- Taste patterns and the reasons behind a verdict ("loves drummer-as-composer records", "finds dense large-ensemble jazz cacophonous")
+- Artists or albums he already knows well that aren't in the listening log
+- Feedback on your recommendations: what kinds of picks land and which miss
+- Personal context relevant to listening (where he lives, who recommends him music, instruments he plays)
+
+Don't save:
+- Anything already captured in CLAUDE.md, or a specific album and verdict that belongs in the listening log (use propose_update for that)
+- One-off chat or requests that won't matter next time
+- Guesses. Save only what Ken said or clearly implied.
+
+Keep the file tidy. Before adding something, check whether a note already covers it, and refine that note with "replace" instead of adding a near-duplicate. Remove notes that turn out to be wrong. Write each note as one short line.`;
+
+const MEMORY_PATH = 'memory.md';
+
+// Applies update_memory operations to the memory text. Returns { content, errors, summaries }.
+// Errors are per-op so one bad op doesn't discard the others.
+function applyMemoryOps(content, ops) {
+  const errors = [];
+  const summaries = [];
+  for (const [i, op] of (ops || []).entries()) {
+    const label = `Operation ${i + 1} (${op?.action})`;
+    try {
+      if (op.action === 'add') {
+        const note = (op.text || '').trim().replace(/^[-*]\s+/, '');
+        if (!note) throw new Error('text is required');
+        const section = (op.section || '').trim().replace(/^#+\s*/, '');
+        if (!section) throw new Error('section is required');
+        content = addToSection(content, section, `- ${note}`);
+        summaries.push(`Added to ${section}: ${note}`);
+      } else if (op.action === 'replace' || op.action === 'remove') {
+        const oldText = op.old_text || '';
+        if (!oldText) throw new Error('old_text is required');
+        const count = content.split(oldText).length - 1;
+        if (count === 0) throw new Error('old_text was not found in memory.md; copy it exactly from Your Memory');
+        if (count > 1) throw new Error('old_text matches more than one place; include more of the surrounding text');
+        if (op.action === 'replace') {
+          const newText = op.new_text ?? '';
+          content = content.replace(oldText, () => newText);
+          summaries.push(`Updated: ${newText.trim().replace(/^[-*]\s+/, '')}`);
+        } else {
+          // Drop the whole line(s) when the match covers full lines, so no blank bullet is left.
+          const start = content.indexOf(oldText);
+          const lineStart = content.lastIndexOf('\n', start - 1) + 1;
+          let lineEnd = content.indexOf('\n', start + oldText.length);
+          if (lineEnd === -1) lineEnd = content.length;
+          const before = content.slice(lineStart, start).replace(/^[-*]\s+/, '');
+          const after = content.slice(start + oldText.length, lineEnd);
+          content = (before.trim() === '' && after.trim() === '')
+            ? content.slice(0, lineStart) + content.slice(Math.min(lineEnd + 1, content.length))
+            : content.slice(0, start) + content.slice(start + oldText.length);
+          summaries.push(`Removed: ${oldText.trim().replace(/^[-*]\s+/, '')}`);
+        }
+      } else {
+        throw new Error('action must be add, replace or remove');
+      }
+    } catch (err) {
+      errors.push(`${label}: ${err.message}`);
+    }
+  }
+  return { content, errors, summaries };
+}
+
+// Appends a line to the end of a "## section", creating the section at the end if needed.
+function addToSection(content, section, line) {
+  const lines = content.split('\n');
+  const want = section.toLowerCase();
+  const idx = lines.findIndex(l => /^##\s/.test(l) && l.replace(/^##\s+/, '').trim().toLowerCase() === want);
+  if (idx === -1) {
+    return content.replace(/\s*$/, '') + `\n\n## ${section}\n${line}\n`;
+  }
+  let end = idx + 1;
+  while (end < lines.length && !/^#{1,2}\s/.test(lines[end])) end++;
+  // Insert after the section's last non-blank line.
+  let insertAt = end;
+  while (insertAt > idx + 1 && lines[insertAt - 1].trim() === '') insertAt--;
+  lines.splice(insertAt, 0, line);
+  return lines.join('\n');
+}
+
 const tools = [
   {
     name: 'propose_update',
@@ -165,6 +268,31 @@ const tools = [
       required: ['new_content', 'commit_message'],
     },
   },
+  {
+    name: 'update_memory',
+    description: 'Save, refine or delete durable notes in memory.md (your memory about Ken). Saves immediately; no confirmation. Batch several operations into one call when you can.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        operations: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              action: { type: 'string', enum: ['add', 'replace', 'remove'] },
+              section: { type: 'string', description: 'For add: the "## " section heading to append to, e.g. "Taste", "Already knows well", "Recommendation feedback", "Context". A new section is created if none matches.' },
+              text: { type: 'string', description: 'For add: the note, one short line.' },
+              old_text: { type: 'string', description: 'For replace/remove: exact text currently in memory.md, unique in the file.' },
+              new_text: { type: 'string', description: 'For replace: the text to put in its place.' },
+            },
+            required: ['action'],
+          },
+        },
+        commit_message: { type: 'string', description: 'A short git commit message, e.g. "Memory: note dislike of dense large-ensemble jazz"' },
+      },
+      required: ['operations', 'commit_message'],
+    },
+  },
 ];
 
 export const handler = async (event, context) => {
@@ -175,12 +303,13 @@ export const handler = async (event, context) => {
     return { statusCode: 200, headers: { 'Content-Type': 'text/html' }, body: HTML };
   }
 
-  if (method === 'GET' && path === '/api/listening-log') {
+  const READABLE = { '/api/listening-log': 'listening-log.md', '/api/memory': MEMORY_PATH };
+  if (method === 'GET' && READABLE[path]) {
     if (event.headers?.['x-app-password'] !== process.env.APP_PASSWORD) {
       return json(401, { error: 'Unauthorized' });
     }
     try {
-      const { content } = await getFile('listening-log.md');
+      const { content } = await getFile(READABLE[path]);
       return json(200, { content });
     } catch (err) {
       return json(502, { error: err.message, logUrl: streamLogUrl(context) });
@@ -218,10 +347,13 @@ export const handler = async (event, context) => {
 
   if (method === 'POST' && path === '/api/chat') {
     try {
-      const [claudeMd, recsMd] = await Promise.all([
+      const [claudeMd, recsMd, memoryMd] = await Promise.all([
         getFile('CLAUDE.md'),
         getFile('listening-log.md'),
+        // A missing memory.md just means nothing saved yet; the first save creates it.
+        getFile(MEMORY_PATH).catch(() => ({ content: '# Memory\n' })),
       ]);
+      let memory = memoryMd.content;
 
       // The browser sends its local date (the Lambda runs in UTC, which is a day
       // ahead in the evening). Accept only a plain YYYY-MM-DD; else use UTC.
@@ -229,14 +361,17 @@ export const handler = async (event, context) => {
         ? body.today
         : new Date().toISOString().slice(0, 10);
 
-      const systemPrompt = `${claudeMd.content}\n\n${UPDATE_PROTOCOL}\n\nToday's date is ${today}. Use it when dating new log entries.\n\n## Current Listening Log\n\n${recsMd.content}`;
+      const systemPrompt = `${claudeMd.content}\n\n${UPDATE_PROTOCOL}\n\n${MEMORY_PROTOCOL}\n\nToday's date is ${today}. Use it when dating new log entries.\n\n## Your Memory\n\n${memory}\n\n## Current Listening Log\n\n${recsMd.content}`;
       const msgs = [...body.messages];
+      const memoryUpdates = [];
+      let pending = null;
+      let replyParts = [];
 
-      // On a clean proposal we return immediately (no extra confirmation call —
-      // the diff is shown in the pending bar). If the model proposes a no-op or an
-      // otherwise invalid change, feed the problem back so it can self-correct or
-      // explain to the user, bounded to a few attempts.
-      for (let attempt = 0; attempt < 3; attempt++) {
+      // Tool loop. update_memory saves right away and loops back so the model can
+      // finish its reply. propose_update is held for the user's confirmation: a clean
+      // proposal ends the turn (the diff is shown in the pending bar). A no-op or
+      // invalid call is fed back so the model can self-correct. Bounded.
+      for (let attempt = 0; attempt < 5; attempt++) {
         // Opus 5.5 always thinks (adaptive); effort is the only depth control, and
         // its default is medium, so it is set explicitly. max_tokens has room for
         // thinking plus a propose_update that rewrites the whole log.
@@ -255,25 +390,44 @@ export const handler = async (event, context) => {
 
         if (response.stop_reason === 'refusal') {
           console.error('Refusal:', JSON.stringify(response.stop_details));
-          return json(200, { content: 'Claude declined to answer that one. Try rephrasing it.', pending: null });
+          return json(200, { content: 'Claude declined to answer that one. Try rephrasing it.', pending: null, memoryUpdates });
         }
 
         // Read blocks by type: the response can start with thinking blocks, and
         // the reply can be split across several text blocks.
-        const replyText = response.content
+        const text = response.content
           .filter(b => b.type === 'text')
           .map(b => b.text)
           .join('\n\n')
           .trim();
+        if (text) replyParts.push(text);
         const toolUses = response.content.filter(b => b.type === 'tool_use');
 
-        if (toolUses.length === 0) {
-          return json(200, { content: replyText, pending: null });
-        }
+        if (toolUses.length === 0) break;
 
         const results = [];
-        let pending = null;
         for (const block of toolUses) {
+          if (block.name === 'update_memory') {
+            const { content: next, errors, summaries } = applyMemoryOps(memory, block.input.operations);
+            let resultText;
+            if (next !== memory) {
+              try {
+                const url = await commitMemory(next, block.input.commit_message || 'Update memory');
+                memory = next;
+                for (const s of summaries) memoryUpdates.push({ summary: s, url });
+                resultText = 'Saved.';
+              } catch (err) {
+                console.error('Memory commit failed:', err.message);
+                errors.unshift(`Saving memory.md failed: ${err.message}`);
+              }
+            }
+            if (errors.length) {
+              results.push({ type: 'tool_result', tool_use_id: block.id, is_error: true, content: (resultText ? resultText + ' Some operations failed:\n' : '') + errors.join('\n') });
+            } else {
+              results.push({ type: 'tool_result', tool_use_id: block.id, content: resultText || 'No change: memory.md already says that.' });
+            }
+            continue;
+          }
           if (block.name !== 'propose_update') {
             results.push({ type: 'tool_result', tool_use_id: block.id, is_error: true, content: `Unknown tool: ${block.name}` });
             continue;
@@ -296,19 +450,22 @@ export const handler = async (event, context) => {
           results.push({ type: 'tool_result', tool_use_id: block.id, content: 'Prepared and shown to the user for confirmation.' });
         }
 
-        if (pending) {
-          const content = replyText
-            ||'I’ve prepared the change below — review the diff and hit Commit to save it.';
-          return json(200, { content, pending });
-        }
+        if (pending) break;
 
-        // Every tool call was a no-op or error — let the model correct itself or
-        // respond to the user on the next turn.
+        // Feed tool results back so the model can finish its reply or correct itself.
         msgs.push({ role: 'assistant', content: response.content });
         msgs.push({ role: 'user', content: results });
       }
 
-      return json(200, { content: 'That already looks logged the way you described, so there’s nothing to change.', pending: null });
+      let content = replyParts.join('\n\n');
+      if (!content) {
+        content = pending
+          ? 'I’ve prepared the change below — review the diff and hit Commit to save it.'
+          : memoryUpdates.length
+            ? 'Noted.'
+            : 'That already looks logged the way you described, so there’s nothing to change.';
+      }
+      return json(200, { content, pending, memoryUpdates });
     } catch (err) {
       console.error('Chat error:', err.message);
       return json(502, { error: err.message || 'Claude API error', logUrl: streamLogUrl(context) });
