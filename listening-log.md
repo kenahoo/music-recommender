@@ -2,7 +2,7 @@
 
 | Date | Artist | Album | Notes | Verdict |
 |------|--------|-------|-------|---------|
-| 2026-06-20 | Allison Miller's Boom Tic Boom | *Boom Tic Boom* | Drummer-led compositional jazz — Miller is the leader/composer; has enjoyed two of the band's albums. Bad Plus / Brandon Seabrook adjacency (drummer as composer, strong group interplay) | Likes it |
+| 2026-06-20 | Allison Miller's Boom Tic Boom | *Boom Tic Boom* | Drummer-led compositional jazz — Miller is the leader/composer; has enjoyed two of the band's albums. Bad Plus / Brandon Seabrook adjacency (strong group interplay) | Likes it |
 | 2026-04-24 | Milton Nascimento & Lô Borges | *Clube da Esquina* (1972) | Pinnacle of Brazilian popular music; wide-ranging double album. Ken's take: like a cross between Nick Drake and Antonio Carlos Jobim (not Ravel/Debussy). Listened several times by 2026-12-09 | Nice |
 | 2026-04-24 | Bruno Pernadas | *Those Who Throw Objects at the Crocodiles Will Be Asked to Retrieve Them* (2016) | Heard "Galaxy" and liked it — lush jazzy psych-pop; want to hear the rest of the album | Good — wants to keep returning to it |
 | 2026-04-23 | Bread | *Manna* (1971) | Soft rock but with real craft; less polished than their bigger albums, more varied arrangements | Nice but not totally for me |
@@ -24,7 +24,7 @@
 | 2026-05-03 | Angine de Poitrine | KEXP live session (2026) | Masked Quebec microtonal math rock duo; viral session — first exposure | Pretty great |
 | 2026-05-17 | Charles Mingus | *The Black Saint and the Sinner Lady* (1963) | Large-scale jazz composition, dense and maximalist | Very classic Mingus; cacophonous large ensemble, everything at once |
 | 2026-05-17 | Steve Reich | *Music for 18 Musicians* (1978) | Pinnacle of minimalist form — interlocking rhythmic cells, warm and hypnotic, direct influence on *Remain in Light*; not strict background minimalism but actively compositional | Pending |
-| 2026-06-20 | Can | *Tago Mago* (1971) | Pinnacle of krautrock — hypnotic locked-in grooves, drummer Jaki Liebezeit as compositional engine; direct influence on *Remain in Light*, connects to extended group improvisation (Grateful Dead) and drummer-as-composer angle (Miller, Don Caballero). Listened 2026-12-11: doesn't love the 1-chord jams, which feel a little directionless | Not loving it — 1-chord jams feel directionless |
+| 2026-06-20 | Can | *Tago Mago* (1971) | Pinnacle of krautrock — hypnotic locked-in grooves, drummer Jaki Liebezeit as compositional engine; direct influence on *Remain in Light*, connects to extended group improvisation (Grateful Dead). Listened 2026-12-11: doesn't love the 1-chord jams, which feel a little directionless | Not loving it — 1-chord jams feel directionless |
 | 2026-06-27 | Neu! | *Neu!* (1971) | The other pillar of krautrock alongside Can; motorik pulse, hypnotic and forward-moving; connects directly to *Tago Mago* and *Remain in Light* | Pending |
 | 2026-06-27 | Miles Davis | *Bitches Brew* (1970) | Electric, labyrinthine, compositionally massive; connects to Mingus, Can, and the Grateful Dead's improvisational sprawl | Already knows it well; respects it but doesn't love it the way some do |
 | 2026-06-27 | Moondog | *Moondog* (1969) | Eccentric New York street musician, percussion-driven, contrapuntal, genuinely unlike anything else; connects to Bach, Reich, and compositional rigor in unexpected places | Pending |
