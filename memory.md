@@ -6,6 +6,7 @@ Things recorded in `listening-log.md` (specific albums and verdicts) or `CLAUDE.
 
 ## Taste
 - Already a fan of Horse Lords.
+- Doesn't care either way about drummer-as-composer; don't use it as a reason to recommend something (earlier notes wrongly said he favored it).
 
 ## Already knows well
 - Joni Mitchell: *Blue*, *Court and Spark*, *Hejira*.
