@@ -29,7 +29,7 @@
 | 2026-06-27 | Miles Davis | *Bitches Brew* (1970) | Electric, labyrinthine, compositionally massive; connects to Mingus, Can, and the Grateful Dead's improvisational sprawl | Already knows it well; respects it but doesn't love it the way some do |
 | 2026-06-27 | Moondog | *Moondog* (1969) | Eccentric New York street musician, percussion-driven, contrapuntal, genuinely unlike anything else; connects to Bach, Reich, and compositional rigor in unexpected places | Pending |
 | 2026-06-27 | Stereolab | *Emperor Tomato Ketchup* (1995) | Krautrock pulse meets French pop sensibility; connects to Can, Tortoise, Cibo Matto | Pending |
-| 2026-06-27 | Henry Cow | *Unrest* (1974) | British avant-prog, rigorous and strange; somewhere between Slint, Mingus, and Zappa | Pending |
+| 2026-06-27 | Henry Cow | *Unrest* (1974) | British avant-prog, rigorous and strange; somewhere between Slint, Mingus, and Zappa. Listened 2026-12-18: liked parts, but parts were rambly and a little too free | Mixed — liked parts; some sections rambly / too free |
 | 2026-12-04 | Nils Frahm | | German pianist/composer — felt-muffled and prepared piano plus electronics; connects to Kelly Moran (rich piano timbres over austere minimalism). Suggested starting point: *Spaces* (2013) | Want to listen |
 | 2026-12-09 | New Grass Revival | *Live* (Toulouse) | One of Ken's favorite albums | Favorite |
 | 2026-12-09 | New Grass Revival | *Too Late to Turn Back Now* | One of Ken's favorite albums | Favorite |
@@ -38,6 +38,7 @@
 | 2026-12-09 | Ween | *The Mollusk* (1997) | One of Ken's favorite albums | Favorite |
 | 2026-12-11 | New Riders of the Purple Sage | Best-of compilation | Spotify suggestion. Felt very derivative and not very interesting | Not for me — no need to revisit |
 | 2026-12-11 | Scriabin | *Piano Sonata No. 9 "Black Mass"* (1913) | Late-period, built on octatonic harmony — static, shimmering tension rather than harmonic motion | Not loving it — endless diminished chords |
+| 2026-12-18 | The David Grisman Quintet | *The David Grisman Quintet* (1977) | Founding "Dawg music" record — instrumental string band blending bluegrass and jazz, tightly composed with strong group interplay; Tony Rice on guitar. Connects to New Grass Revival and The Bad Plus | Want to listen |
 
 
 # Concert Log
