@@ -40,6 +40,7 @@
 | 2026-12-11 | Scriabin | *Piano Sonata No. 9 "Black Mass"* (1913) | Late-period, built on octatonic harmony — static, shimmering tension rather than harmonic motion | Not loving it — endless diminished chords |
 | 2026-12-18 | The David Grisman Quintet | *The David Grisman Quintet* (1977) | Founding "Dawg music" record — instrumental string band blending bluegrass and jazz, tightly composed with strong group interplay; Tony Rice on guitar. Connects to New Grass Revival and The Bad Plus | Want to listen |
 | 2026-12-23 | Mulatu Astatke | *Éthiopiques Vol. 4: Ethio Jazz & Musique Instrumentale 1969–1974* | Defining Ethio-jazz record — Ethiopian pentatonic modes over jazz, funk, and Latin grooves, with vibraphone and horns. Connects to Fela Kuti, Mingus, and Tortoise (vibraphone) | Want to listen |
+| 2026-12-24 | Duke Ellington & Billy Strayhorn | *The Nutcracker Suite* (1960) | Christmas pick — full reimagining of Tchaikovsky for the Ellington orchestra, with Ravel-like color in the section writing; tightly composed. Connects to Mingus (Ellington lineage). Playing it Christmas Eve | Pending |
 
 
 # Concert Log
